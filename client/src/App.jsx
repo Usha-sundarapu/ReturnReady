@@ -6,6 +6,7 @@ const API_URL = 'https://returnready-api.onrender.com/api'
 function App() {
   const [token, setToken] = useState(localStorage.getItem('returnready_token') || '')
   const [role, setRole] = useState(localStorage.getItem('returnready_role') || 'user')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [products, setProducts] = useState([])
@@ -63,7 +64,34 @@ alert('Response keys: ' + Object.keys(data).join(', ') +
       setLoginLoading(false)
     }
   }
+const register = async (e) => {
+  e.preventDefault()
+  setError('')
+  setLoginLoading(true)
 
+  try {
+    const response = await fetch(`${API_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Registration failed')
+    }
+
+    setShowRegister(false)
+    setError('Account created successfully! Please sign in.')
+    setName('')
+    setPassword('')
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setLoginLoading(false)
+  }
+}
  const addPurchase = async (e) => {
   e.preventDefault()
   setError('')
@@ -796,7 +824,23 @@ const markAllAsRead = () => {
                 : "Sign in to your personal purchase vault."}
             </p>
 
-            <form onSubmit={login} className="mt-8">
+            <form onSubmit={showRegister ? register : login} className="mt-8">
+              {showRegister && (
+  <>
+    <label className="text-sm font-semibold text-slate-300">
+      Full Name
+    </label>
+
+    <input
+      type="text"
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+      required
+      placeholder="Enter your full name"
+      className="mt-2 w-full rounded-2xl border border-white/10 bg-[#080d20] p-4 text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+    />
+  </>
+)}
               <label className="text-sm font-semibold text-slate-300">Email Address</label>
               <input
                 type="email"
