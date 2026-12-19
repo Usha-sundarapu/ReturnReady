@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react'
 
-const API_URL = 'http://localhost:5000/api'
+const API_URL = 'https://returnready-api.onrender.com/api'
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('returnready_token') || '')
