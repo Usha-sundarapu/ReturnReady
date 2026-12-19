@@ -111,6 +111,7 @@ flowchart TD
 
 ## 5. System Architecture
 
+![ReturnReady System Architecture](./architecture.png)
 ReturnReady follows a client-server architecture.
 
 ```mermaid
