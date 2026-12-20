@@ -1263,7 +1263,7 @@ const markAllAsRead = () => {
   <button
   type="button"
   onClick={() => {
-  alert("Add Purchase button clicked!")
+  
   setActivePage('products')
   setShowPurchaseForm(true)
   setError('')
