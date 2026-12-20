@@ -1261,16 +1261,18 @@ const markAllAsRead = () => {
   </button>
 
   <button
-    onClick={() => {
-      setShowPurchaseForm(true)
-      setError('')
-      setSuccess('')
-    }}
-    className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white shadow hover:bg-green-700"
-  >
-    + Add Purchase
-  </button>
-
+  type="button"
+  onClick={() => {
+  alert("Add Purchase button clicked!")
+  setActivePage('products')
+  setShowPurchaseForm(true)
+  setError('')
+  setSuccess('')
+}}
+  className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white shadow hover:bg-green-700"
+>
+  + Add Purchase
+</button>
   <button
     onClick={fetchProducts}
     className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white shadow hover:bg-blue-700"
@@ -1344,8 +1346,137 @@ const markAllAsRead = () => {
   </div>
 )}
 
-{activePage === 'products' && (
-<>
+{/* Add Purchase Modal */}
+{showPurchaseForm && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <section className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">
+            Add New Purchase
+          </h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Enter your product and warranty details.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowPurchaseForm(false)}
+          className="rounded-lg px-3 py-2 text-xl text-slate-500 hover:bg-slate-100"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form
+        onSubmit={addPurchase}
+        className="mt-6 grid gap-5 sm:grid-cols-2"
+      >
+        <div>
+          <label className="block text-sm font-medium">
+            Product Name
+          </label>
+          <input
+            name="productName"
+            type="text"
+            required
+            className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+            placeholder="e.g. Samsung Galaxy Phone"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium">
+            Category
+          </label>
+          <input
+            name="category"
+            type="text"
+            required
+            className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+            placeholder="e.g. Electronics"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium">
+            Price (₹)
+          </label>
+          <input
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+            placeholder="30000"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium">
+            Purchase Date
+          </label>
+          <input
+            name="purchaseDate"
+            type="date"
+            required
+            className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium">
+            Return Period (Days)
+          </label>
+          <input
+            name="returnPeriodDays"
+            type="number"
+            min="0"
+            required
+            className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+            placeholder="7"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium">
+            Warranty (Months)
+          </label>
+          <input
+            name="warrantyMonths"
+            type="number"
+            min="0"
+            required
+            className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+            placeholder="12"
+          />
+        </div>
+
+        <div className="flex gap-3 sm:col-span-2">
+          <button
+            type="submit"
+            disabled={purchaseLoading}
+            className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+          >
+            {purchaseLoading ? "Saving Purchase..." : "Save Purchase"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowPurchaseForm(false)}
+            className="rounded-lg bg-slate-100 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-200"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+)}
+
 {showPurchaseForm && (
   <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <h2 className="text-xl font-bold">Add New Purchase</h2>
@@ -1541,8 +1672,8 @@ step="1"
     </form>
   </section>
 )}
-</>
-)}
+
+
         {error && (
           <div className="mt-6 rounded-lg bg-red-50 p-4 text-red-600">
             {error}
@@ -1641,8 +1772,9 @@ step="1"
 </section>
 )}
 
-{activePage === 'products' && (
-<section id="products" className="mt-10 scroll-mt-8">
+{showPurchaseForm && (
+  <section className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+    <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl"></div>
   <h2 className="text-xl font-bold">My Purchases</h2>
   <div className="mt-5 flex flex-col gap-4 sm:flex-row">
     <input
