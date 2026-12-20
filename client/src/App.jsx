@@ -1,4 +1,4 @@
-
+import { createPortal } from 'react-dom'
 import { useState, useEffect } from 'react'
 
 const API_URL = 'https://returnready-api.onrender.com/api'
@@ -56,8 +56,7 @@ localStorage.setItem('returnready_token', data.token)
 setToken(data.token)
 localStorage.setItem('returnready_role', data.user.role || 'user')
 setRole(data.user.role || 'user')
-alert('Response keys: ' + Object.keys(data).join(', ') +
-  '\nUser data: ' + JSON.stringify(data.user))
+
     } catch (err) {
       setError(err.message)
     } finally {
@@ -245,42 +244,12 @@ const deletePurchase = async () => {
     setDeleteLoading(false)
   }
 }
-  const fetchProducts = async () => {
-
-    setLoading(true)
-    setError('')
-
-    try {
-      const response = await fetch(`${API_URL}/products`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to load products')
-      }
-
-      setProducts(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    if (token) {
-      fetchProducts()
-    }
-  }, [token])
-const fetchAdminMessages = async () => {
+ const fetchProducts = async () => {
+  setLoading(true)
   setError('')
 
   try {
-    const response = await fetch(`${API_URL}/contact`, {
+    const response = await fetch(`${API_URL}/products`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -289,14 +258,25 @@ const fetchAdminMessages = async () => {
     const data = await response.json()
 
     if (!response.ok) {
-      throw new Error(data.message || 'Failed to load messages')
+      throw new Error(data.message || 'Failed to load products')
     }
 
-    setAdminMessages(data)
+    console.log('Fetched products:', data)
+
+    setProducts(Array.isArray(data) ? data : data.products || [])
   } catch (err) {
+    console.error('Fetch products error:', err)
     setError(err.message)
+  } finally {
+    setLoading(false)
   }
 }
+useEffect(() => {
+  if (token) {
+    fetchProducts()
+    fetchDocuments()
+  }
+}, [token])
   const fetchDocuments = async () => {
     setDocumentsLoading(true)
     setError('')
@@ -1347,9 +1327,9 @@ const markAllAsRead = () => {
 )}
 
 {/* Add Purchase Modal */}
-{showPurchaseForm && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <section className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+{showPurchaseForm && createPortal(
+  <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+  <section className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
 
       <div className="flex items-center justify-between">
         <div>
@@ -1475,117 +1455,9 @@ const markAllAsRead = () => {
       </form>
     </section>
   </div>
-)}
+, document.body)}
 
-{showPurchaseForm && (
-  <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-    <h2 className="text-xl font-bold">Add New Purchase</h2>
-    <p className="mt-2 text-sm text-slate-500">
-      Enter your product and warranty details.
-    </p>
 
-    <form onSubmit={addPurchase} className="mt-6 grid gap-5 sm:grid-cols-2">
-      <div>
-        <label className="block text-sm font-medium">
-  Product Name <span className="text-red-500">*</span>
-</label>
-        <input
-          name="productName"
-          type="text"
-          required
-          className="mt-2 w-full rounded-lg border border-slate-300 p-3"
-          placeholder="e.g. Samsung Galaxy Phone"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium">
-  Category <span className="text-red-500">*</span>
-</label>
-        <input
-          name="category"
-          type="text"
-          required
-          className="mt-2 w-full rounded-lg border border-slate-300 p-3"
-          placeholder="e.g. Electronics"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium">
-  Price (₹) <span className="text-red-500">*</span>
-</label>
-        <input
-          name="price"
-          type="number"
-          min="0"
-          step="0.01"
-          required
-          className="mt-2 w-full rounded-lg border border-slate-300 p-3"
-          placeholder="30000"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium">
-  Purchase Date <span className="text-red-500">*</span>
-</label>
-        <input
-          name="purchaseDate"
-          type="date"
-          required
-          className="mt-2 w-full rounded-lg border border-slate-300 p-3"
-        />
-      </div>
-
-      <div>
-  <label className="block text-sm font-medium">
-    Return Period (Days)
-  </label>
-  <input
-    name="returnPeriodDays"
-    type="number"
-    min="0"
-    step="1"
-    className="mt-2 w-full rounded-lg border border-slate-300 p-3"
-    placeholder="7"
-  />
-</div>
-
-<div>
-  <label className="block text-sm font-medium">
-    Warranty (Months)
-  </label>
-  <input
-    name="warrantyMonths"
-    type="number"
-    min="0"
-    step="1"
-    className="mt-2 w-full rounded-lg border border-slate-300 p-3"
-    placeholder="12"
-  />
-</div>
-
-      <div className="flex gap-3 sm:col-span-2">
-        <button
-          type="submit"
-          disabled={purchaseLoading}
-          className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
-        >
-          {purchaseLoading ? 'Saving Purchase...' : 'Save Purchase'}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowPurchaseForm(false)}
-          className="rounded-lg bg-slate-100 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-200"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
-  </section>
-)}
 
 {editingProduct && (
   <section className="mt-8 rounded-2xl border border-blue-200 bg-white p-6 shadow-sm">
@@ -1772,9 +1644,8 @@ step="1"
 </section>
 )}
 
-{showPurchaseForm && (
-  <section className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-    <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl"></div>
+{activePage === 'products' && (
+  <section>
   <h2 className="text-xl font-bold">My Purchases</h2>
   <div className="mt-5 flex flex-col gap-4 sm:flex-row">
     <input
